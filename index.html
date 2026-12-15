@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kirana profit calculator</title>
+<meta name="description" content="Work out margin, markup, selling price and the daily sales a kirana shop needs to cover its costs.">
+<style>*{box-sizing:border-box}body{margin:0;background:#F6F4F1;color:#1B1613;font:17px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}main{max-width:720px;margin:0 auto;padding:32px 18px 60px}h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}h2{font-size:20px;margin:30px 0 8px}p{margin:6px 0}.card{background:#fff;border:1px solid #E6E0DA;border-radius:14px;padding:18px;margin-top:18px}label{display:block;font-weight:600;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #B9B0A8;border-radius:9px;background:#fff;color:inherit}button{font:inherit;font-weight:700;background:#B84A05;color:#fff;border:0;border-radius:9px;padding:12px 18px;margin-top:14px;cursor:pointer}:focus-visible{outline:3px solid #FFA040;outline-offset:2px}.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.out{font-size:22px;font-weight:700}.note{color:#5C544E;font-size:15px}.err{color:#B3261E;font-weight:600}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 4px;border-top:1px solid #E6E0DA}td:last-child,th:last-child{text-align:right}a{color:#A84304}@media(max-width:480px){.row{grid-template-columns:1fr}}@media print{.no-print{display:none!important}body{background:#fff}main{padding:0;max-width:none}}</style>
+</head>
+<body>
+<main>
+<h1>Kirana profit calculator</h1>
+<p>Three small sums every shopkeeper needs. Nothing you type leaves this page.</p>
+<section class="card"><h2 style="margin-top:0">Margin on one item</h2><div class="row"><div><label for="c">You pay (₹)</label><input id="c" inputmode="decimal" value="85"></div><div><label for="s">You sell at (₹)</label><input id="s" inputmode="decimal" value="100"></div></div><p class="out" id="o1" aria-live="polite"></p><p class="note">Margin is profit out of the selling price. Markup is profit out of what you paid.</p></section>
+<section class="card"><h2 style="margin-top:0">Price for the margin you want</h2><div class="row"><div><label for="c2">You pay (₹)</label><input id="c2" inputmode="decimal" value="85"></div><div><label for="m">Margin you want (%)</label><input id="m" inputmode="decimal" value="12"></div></div><p class="out" id="o2" aria-live="polite"></p><p class="note">Packed goods cannot be sold above the MRP printed on the pack.</p></section>
+<section class="card"><h2 style="margin-top:0">Daily sales needed to cover costs</h2><div class="row"><div><label for="x">Monthly costs: rent, salary, electricity (₹)</label><input id="x" inputmode="decimal" value="24000"></div><div><label for="g">Average margin (%)</label><input id="g" inputmode="decimal" value="12"></div><div><label for="d">Days open in a month</label><input id="d" inputmode="numeric" value="26"></div></div><p class="out" id="o3" aria-live="polite"></p><p class="note">Sales above this are your profit, at the same margin.</p></section>
+<p class="note no-print">Made by the team behind <a href="https://www.dukaanbee.com/">DukaanBee</a>, a billing app for kirana shops.</p>
+</main>
+<script>
+const margin = (cost, price) => ({ profit: price - cost, margin: (price - cost) / price * 100, markup: (price - cost) / cost * 100 });
+const priceFor = (cost, pct) => cost / (1 - pct / 100);
+const breakEven = (costs, pct, days) => costs / (pct / 100) / days;
+const $ = (id) => document.getElementById(id), n = (id) => Number($(id).value.replace(/,/g, '') || NaN);
+const rs = (x) => '₹' + x.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+function draw() {
+  const a = margin(n('c'), n('s'));
+  $('o1').textContent = n('c') > 0 && n('s') > 0 ? (a.profit < 0 ? 'Loss of ' + rs(-a.profit) : rs(a.profit) + ' profit, ' + a.margin.toFixed(1) + '% margin, ' + a.markup.toFixed(1) + '% markup') : 'Type both prices';
+  $('o2').textContent = n('c2') > 0 && n('m') >= 0 && n('m') < 100 ? 'Sell at ' + rs(priceFor(n('c2'), n('m'))) : 'Type a cost, and a margin below 100';
+  $('o3').textContent = n('x') > 0 && n('g') > 0 && n('g') <= 100 && n('d') > 0 && n('d') <= 31 ? rs(Math.ceil(breakEven(n('x'), n('g'), n('d')))) + ' a day' : 'Type costs, margin and days';
+}
+document.querySelectorAll('input').forEach((i) => { i.oninput = draw; });
+draw();
+</script>
+</body>
+</html>
